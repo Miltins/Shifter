@@ -1,0 +1,5 @@
+# Personal data
+Shifter-backup-*.json
+Shifter-history*.json
+
+.DS_Store

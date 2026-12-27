@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shifter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Shifter</h1><p id="saveStatus" role="status"></p></header>
+
+<main>
+  <section aria-labelledby="formTitle">
+    <h2 id="formTitle">Log a shift</h2>
+    <form id="form" novalidate>
+      <div class="pair">
+        <div><label for="startDate">Start date</label><input type="date" id="startDate" min="2023-01-01"></div>
+        <div><label for="startTime">Start time</label><select id="startTime"></select></div>
+      </div>
+      <div class="pair">
+        <div><label for="endDate">End date</label><input type="date" id="endDate" min="2023-01-01"></div>
+        <div><label for="endTime">End time</label><select id="endTime"></select></div>
+      </div>
+
+      <label class="option" style="margin-bottom:14px"><input type="checkbox" id="away"><span id="awayText"></span></label>
+
+      <div id="message" class="message" role="status" hidden></div>
+
+      <div id="calculation" hidden>
+        <div id="timeline" aria-hidden="true"><div class="bar" id="bar"></div><div class="days" id="days"></div></div>
+
+        <fieldset id="tierChoice" hidden>
+          <legend id="tierLegend"></legend>
+          <label class="option"><input type="radio" name="tier" value="low"><span id="tierLow"></span></label>
+          <label class="option"><input type="radio" name="tier" value="high"><span id="tierHigh"></span></label>
+        </fieldset>
+        <label class="option" id="nightStartRow" style="margin-bottom:14px" hidden><input type="checkbox" id="nightStart"><span></span></label>
+        <label class="option" id="nightEndRow" style="margin-bottom:14px" hidden><input type="checkbox" id="nightEnd"><span></span></label>
+
+        <dl class="breakdown" id="breakdown"></dl>
+
+        <div class="pair even result">
+          <div id="hoursField"><label for="hours">Hours</label><input type="number" id="hours" min="0.5" step="0.5"><div class="status" id="hoursStatus"></div></div>
+          <div><label for="salary">Salary (€)</label><input type="number" id="salary" min="0" step="0.01"><div class="status" id="salaryStatus"></div></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="save">Save shift</button>
+        <button type="button" id="cancel" hidden>Cancel</button>
+        <button type="button" id="remove" hidden>Delete</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="column">
+  <section aria-labelledby="calTitle">
+    <div class="cal-head">
+      <h2 id="calTitle" aria-live="polite"></h2>
+      <button type="button" id="calPrev" aria-label="Previous month">‹</button>
+      <button type="button" id="calToday">Today</button>
+      <button type="button" id="calNext" aria-label="Next month">›</button>
+    </div>
+    <div class="cal">
+      <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="strip" id="strip"></div>
+      <p class="legend">✈︎ Night spent outside Latvia</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="statsTitle">
+    <h2 id="statsTitle">Summary</h2>
+    <div class="tabs" role="radiogroup" aria-label="Period">
+      <label><input type="radio" name="period" value="week"><span>Week</span></label>
+      <label><input type="radio" name="period" value="month" checked><span>Month</span></label>
+      <label><input type="radio" name="period" value="year"><span>Year</span></label>
+      <label><input type="radio" name="period" value="custom"><span>Custom</span></label>
+    </div>
+    <div class="picker">
+      <div data-for="week"><label for="weekDate">Week containing</label><input type="date" id="weekDate" min="2023-01-01"></div>
+      <div data-for="month"><label for="monthPick">Month</label><select id="monthPick"></select></div>
+      <div data-for="month year"><label for="yearPick">Year</label><select id="yearPick"></select></div>
+      <div data-for="custom"><label for="fromDate">From</label><input type="date" id="fromDate"></div>
+      <div data-for="custom"><label for="toDate">To</label><input type="date" id="toDate"></div>
+      <div class="nav" data-for="week month year" style="flex:0 0 auto">
+        <button type="button" id="prev" aria-label="Previous period">‹</button>
+        <button type="button" id="today">Today</button>
+        <button type="button" id="next" aria-label="Next period">›</button>
+      </div>
+    </div>
+    <p class="range" id="range" aria-live="polite"></p>
+    <dl class="totals">
+      <div><dt>Total hours</dt><dd id="totalHours"></dd></div>
+      <div><dt>Total salary</dt><dd id="totalSalary"></dd></div>
+      <div><dt>Days worked</dt><dd><span id="daysWorked"></span><small id="nightsAway"></small></dd></div>
+      <div><dt>Days not worked</dt><dd><span id="daysOff"></span><small id="daysAhead"></small></dd></div>
+    </dl>
+    <ul id="list"></ul>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <span id="backupInfo"></span>
+  <button type="button" class="small" id="backup">Download a copy</button>
+  <button type="button" class="small" id="restore">Load a copy</button>
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+</footer>
+
+<dialog id="confirm" aria-labelledby="confirmText">
+  <p id="confirmText"></p>
+  <form method="dialog"><button value="no">Cancel</button><button value="yes" class="danger" id="confirmYes"></button><button value="other" class="primary" id="confirmOther" hidden></button></form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<!-- Order matters: each file uses things from the files above it. main.js starts the app. -->
+<script src="js/dates.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/form.js"></script>
+<script src="js/summary.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
