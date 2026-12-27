@@ -1,15 +1,17 @@
+/* Light mode */
 :root {
   color-scheme: light dark;
   --bg: #f1f3f6; --surface: #ffffff; --ink: #1c2238; --muted: #5d6580; --line: #d9dee8;
   --field: #ffffff; --field-line: #a9b1c4;
-  --accent: #0b7566; --accent-ink: #ffffff; --night: #cfd5ee; --track: #eceff5;
+  --accent: #2e7d32; --accent-ink: #ffffff; --night: #cfd5ee; --track: #eceff5;
   --note: #eef1fa; --error: #b3261e; --error-bg: #fcebe9;
 }
+/* Dark mode */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #11141f; --surface: #1a1f2e; --ink: #e9ecf6; --muted: #a0a8c0; --line: #2d3448;
     --field: #141826; --field-line: #566080;
-    --accent: #4cc7b2; --accent-ink: #08231f; --night: #38426e; --track: #242a3c;
+    --accent: #74cf7e; --accent-ink: #0b2410; --night: #38426e; --track: #242a3c;
     --note: #232a41; --error: #ff9d94; --error-bg: #3a2024;
   }
 }
