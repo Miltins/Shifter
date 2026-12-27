@@ -57,8 +57,11 @@ function renderStats() {
     type === 'month' ? `${MONTHS[+from.slice(5, 7) - 1]} ${from.slice(0, 4)}` :
     type === 'year' ? from.slice(0, 4) :
     `${showDate(from, { year: from.slice(0, 4) !== to.slice(0, 4) })} to ${showDate(to, { year: true })}`;
-  $('totalHours').textContent = hrs(list.reduce((n, s) => n + s.hours, 0));
-  $('totalSalary').textContent = euros(list.reduce((n, s) => n + Math.round(s.salary * 100), 0) / 100);
+  const hours = list.reduce((n, s) => n + s.hours, 0);
+  const salary = list.reduce((n, s) => n + Math.round(s.salary * 100), 0) / 100;
+  $('totalHours').textContent = hrs(hours);
+  $('totalSalary').textContent = euros(salary);
+  $('hourlyAverage').textContent = hours ? `${euros(salary / hours)} per hour` : '';
   // Days without a shift count as not worked once they are over; today and later are still open.
   const worked = list.filter((s) => !s.awayOnly), nights = list.filter((s) => s.away).length;
   const today = todayDate();
